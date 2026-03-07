@@ -3,6 +3,7 @@
 
 pub mod addr;
 pub mod error;
+pub mod security_deserialize;
 
 // Reexports
 pub use crate::error::Error;
