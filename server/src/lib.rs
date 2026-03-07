@@ -37,6 +37,10 @@ pub mod terrain_persistence;
 
 pub mod wiring;
 
+// Add security modules
+pub mod network_validation;
+pub mod secure_token;
+
 // Reexports
 pub use crate::{
     data_dir::DEFAULT_DATA_DIR_NAME,
