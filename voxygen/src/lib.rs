@@ -33,6 +33,7 @@ pub mod settings;
 #[cfg(feature = "singleplayer")]
 pub mod singleplayer;
 pub mod window;
+pub mod security_validation;
 
 #[cfg(feature = "singleplayer")]
 use crate::singleplayer::Singleplayer;
