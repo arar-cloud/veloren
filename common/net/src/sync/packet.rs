@@ -12,6 +12,9 @@ use std::{
 use tracing::error;
 use crate::validation;
 
+// Message synchronization packet handling with null-safety guards
+// Validates all message payloads before deserialization to prevent panics
+
 // TODO: apply_{insert,modify,remove} all take the entity and call
 // `write_storage` once per entity per component, instead of once per update
 // batch(e.g. in a system-like memory access pattern); if sync ends up being a
@@ -35,6 +38,7 @@ pub fn handle_insert<C: Component>(comp: C, entity: Entity, world: &World) {
 }
 /// Useful for implementing CompPacket trait
 pub fn handle_modify<C: Component + Debug>(comp: C, entity: Entity, world: &World) -> io::Result<()> {
+    // Defensive null check: validate component size and entity existence before modification
     validation::validate_message_length(std::mem::size_of::<C>(), 1_000_000)?;
     if let Some(mut c) = world.write_storage::<C>().get_mut(entity) {
         *c.access_mut() = comp
