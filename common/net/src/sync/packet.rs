@@ -5,10 +5,12 @@ use specs::{Component, Entity, Join, ReadStorage, World, WorldExt, storage::Acce
 use std::{
     convert::{TryFrom, TryInto},
     fmt::Debug,
+    io,
     marker::PhantomData,
     num::NonZeroU64,
 };
 use tracing::error;
+use crate::validation;
 
 // TODO: apply_{insert,modify,remove} all take the entity and call
 // `write_storage` once per entity per component, instead of once per update
@@ -20,9 +22,9 @@ use tracing::error;
 pub trait CompPacket: Clone + Debug + Send + 'static {
     type Phantom: Clone + Debug + Serialize + DeserializeOwned;
 
-    fn apply_insert(self, entity: Entity, world: &World, force_update: bool);
-    fn apply_modify(self, entity: Entity, world: &World, force_update: bool);
-    fn apply_remove(phantom: Self::Phantom, entity: Entity, world: &World);
+    fn apply_insert(self, entity: Entity, world: &World, force_update: bool) -> io::Result<()>;
+    fn apply_modify(self, entity: Entity, world: &World, force_update: bool) -> io::Result<()>;
+    fn apply_remove(phantom: Self::Phantom, entity: Entity, world: &World) -> io::Result<()>;
 }
 
 /// Useful for implementing CompPacket trait
@@ -32,7 +34,8 @@ pub fn handle_insert<C: Component>(comp: C, entity: Entity, world: &World) {
     }
 }
 /// Useful for implementing CompPacket trait
-pub fn handle_modify<C: Component + Debug>(comp: C, entity: Entity, world: &World) {
+pub fn handle_modify<C: Component + Debug>(comp: C, entity: Entity, world: &World) -> io::Result<()> {
+    validation::validate_message_length(std::mem::size_of::<C>(), 1_000_000)?;
     if let Some(mut c) = world.write_storage::<C>().get_mut(entity) {
         *c.access_mut() = comp
     } else {
@@ -41,6 +44,7 @@ pub fn handle_modify<C: Component + Debug>(comp: C, entity: Entity, world: &Worl
             "Error modifying synced component, it doesn't seem to exist"
         );
     }
+    Ok(())
 }
 /// Useful for implementing CompPacket trait
 pub fn handle_remove<C: Component>(entity: Entity, world: &World) {
