@@ -13,6 +13,7 @@ use tokio::{net::UdpSocket, sync::watch};
 use tracing::{debug, error, trace};
 
 use crate::{
+    authorization::{check_read_permission, RpcCapability, RpcPrincipal},
     proto::{
         Init, MAX_REQUEST_SIZE, MAX_RESPONSE_SIZE, QueryServerRequest, QueryServerResponse,
         RawQueryServerRequest, RawQueryServerResponse, ServerInfo, VELOREN_HEADER, VERSION,
