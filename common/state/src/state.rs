@@ -5,6 +5,7 @@ use crate::plugin::memory_manager::EcsWorld;
 use crate::{BuildArea, NoDurabilityArea};
 #[cfg(feature = "plugins")]
 use common::uid::IdMaps;
+use std::sync::{Arc, Mutex, RwLock};
 use common::{
     calendar::Calendar,
     comp::{self, gizmos::RtsimGizmos},
