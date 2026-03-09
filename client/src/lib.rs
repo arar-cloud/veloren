@@ -1,6 +1,18 @@
 #![deny(unsafe_code)]
 #![deny(clippy::clone_on_ref_ptr)]
 
+//! This is the client crate which contains the code to connect to the server.
+//!
+//! It is used by voxygen (the client frontend).
+//!
+//! # State Initialization Safety
+//! Client state must follow strict initialization order:
+//! 1. Connection established
+//! 2. Authentication completed
+//! 3. ECS world initialized
+//! 4. Initial entity data received
+//! Premature state reads before completion cause panics.
+
 pub mod addr;
 pub mod error;
 pub mod security_deserialize;
