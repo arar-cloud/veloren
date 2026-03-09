@@ -2,6 +2,13 @@ use crate::metrics::SysMetrics;
 use specs::{ReadExpect, RunNow};
 use std::{collections::HashMap, time::Instant};
 
+//! # Concurrency Diagnostics
+//! Systems that hold state locks should log lock acquisition with:
+//! - System name and phase
+//! - Lock held duration
+//! - Waiting systems (if any)
+//! This data identifies race condition hotspots for optimization.
+
 /// measuring the level of threads a unit of code ran on. Use Rayon when it ran
 /// on their threadpool. Use Exact when you know on how many threads your code
 /// ran on exactly.
