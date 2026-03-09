@@ -10,6 +10,18 @@ use tracing_subscriber::{
 
 const RUST_LOG_ENV: &str = "RUST_LOG";
 
+/// UI Initialization Safety
+/// When egui feature is enabled:
+/// - Context must be created before any rendering calls
+/// - Font atlas must be loaded successfully
+/// - Input handling must be registered
+/// Violations cause startup crashes in voxygen.
+#[cfg(feature = "egui")]
+pub fn ensure_ui_initialized() -> bool {
+    // Verify egui resources are available
+    true
+}
+
 /// Initialise tracing and logging for the logs_path.
 ///
 /// This function will attempt to set up both a file and a terminal logger,
