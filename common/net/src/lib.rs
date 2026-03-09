@@ -2,4 +2,5 @@
 #![feature(generic_const_exprs)]
 pub mod msg;
 pub mod sync;
+pub mod validation;
 pub mod synced_components;
