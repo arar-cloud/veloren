@@ -20,6 +20,21 @@ pub use self::{
     world_msg::WorldMapMsg,
 };
 use serde::{Deserialize, Serialize};
+use std::fmt;
+
+/// Wrapper type for handling network message deserialization errors
+#[derive(Debug, Clone)]
+pub struct DeserializeError {
+    pub context: String,
+}
+
+impl fmt::Display for DeserializeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Message deserialization error: {}", self.context)
+    }
+}
+
+impl std::error::Error for DeserializeError {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PingMsg {
