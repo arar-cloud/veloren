@@ -15,7 +15,33 @@ pub struct InterpBuffer<T> {
 
 impl<T: Clone> InterpBuffer<T> {
     pub fn new(x: T) -> Self {
-        Self {
+    // Validate input orientations for NaN values
+        if o2.is_nan() || o3.is_nan() {
+            warn!("NaN detected in skeleton orientation interpolation buffer");
+            return None;
+        }
+
+        let time_delta = t3 - t2;
+        if time_delta <= 0.0 || time_delta.is_nan() || time_delta.is_infinite() {
+            warn!("Invalid time delta in interpolation: {}", time_delta);
+            return None;
+        }
+
+        let t = ((buffer.i as f64 - 2.0) * (1.0 / 60.0) - t2) / time_delta;
+        // Clamp interpolation factor to [0, 1] to prevent extrapolation
+        let t = t.max(0.0).min(1.0);
+
+        let result = o3.slerp(o2, t).try_normalized();
+
+        // Validate output for NaN
+        if let Some(ref ori) = result {
+            if ori.is_nan() {
+                warn!("NaN produced in skeleton slerp interpolation, clamping to input");
+                return o3.try_normalized();
+            }
+        }
+
+        result    Self {
             buf: [
                 (0.0, x.clone()),
                 (0.0, x.clone()),
