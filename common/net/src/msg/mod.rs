@@ -3,6 +3,7 @@ pub mod compression;
 pub mod ecs_packet;
 pub mod server;
 pub mod world_msg;
+pub mod routing;
 
 // Reexports
 pub use self::{
