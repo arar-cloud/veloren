@@ -30,7 +30,9 @@ pub mod sync;
 pub mod validation;
 pub mod synced_components;
 pub mod connection_limit;
+pub mod msg_routing;
 
 pub use self::{
     connection_limit::ConnectionPoolManager,
+    msg_routing::{ClientType, ClientProtocolContext, MessageValidator},
 };
