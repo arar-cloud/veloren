@@ -2,7 +2,12 @@ use crate::metrics::SysMetrics;
 use specs::{ReadExpect, RunNow};
 use std::{collections::HashMap, time::Instant};
 
-//! # Concurrency Diagnostics
+//! # ECS System Ordering and Concurrency Diagnostics
+//! 
+//! Systems execute in explicit phases to ensure deterministic behavior on single-threaded
+//! environments (WASM/web). Each system declares its phase and dependencies, enabling
+//! validation and optimization of execution order.
+//!
 //! Systems that hold state locks should log lock acquisition with:
 //! - System name and phase
 //! - Lock held duration
@@ -21,7 +26,7 @@ pub enum ParMode {
 }
 
 //TODO: make use of the phase of a system for advanced scheduling and logging
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, PartialOrd, Ord)]
 pub enum Phase {
     Create,
     Review,
@@ -251,6 +256,36 @@ pub trait System<'a> {
     type SystemData: specs::SystemData<'a>;
     fn run(job: &mut Job<Self>, data: Self::SystemData);
     fn sys_name() -> String { format!("{}_{}_sys", Self::ORIGIN.name(), Self::NAME) }
+    
+    /// Systems that must execute before this system
+    fn dependencies() -> &'static [&'static str] { &[] }
+}
+
+/// Validates system ordering constraints to ensure deterministic execution
+pub fn validate_system_ordering(systems: &[(Phase, &'static str, &'static [&'static str])]) -> Result<(), String> {
+    use std::collections::{HashMap, VecDeque};
+    
+    let mut system_map: HashMap<&'static str, usize> = HashMap::new();
+    let mut phase_map: HashMap<&'static str, Phase> = HashMap::new();
+    
+    for (i, (phase, name, _)) in systems.iter().enumerate() {
+        system_map.insert(name, i);
+        phase_map.insert(name, *phase);
+    }
+    
+    for (phase, name, deps) in systems {
+        for dep in *deps {
+            if let Some(&dep_idx) = system_map.get(dep) {
+                if let Some(&dep_phase) = phase_map.get(dep) {
+                    if dep_phase > *phase {
+                        return Err(format!("Ordering violation: '{}' (phase {:?}) depends on '{}' (phase {:?})", 
+                            name, phase, dep, dep_phase));
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 pub fn dispatch<'a, 'b, T>(builder: &mut specs::DispatcherBuilder<'a, 'b>, dep: &[&str])
