@@ -21,6 +21,14 @@ impl Animation for BasicAction {
     #[cfg(feature = "use-dyn-lib")]
     const UPDATE_FN: &'static [u8] = b"arthropod_shoot\0";
 
+    /// # Safety
+    ///
+    /// This function is exported for dynamic library use and must adhere to these invariants:
+    /// - Input state pointers must be valid and properly aligned
+    /// - Output buffers must have sufficient capacity (validated by caller)
+    /// - No concurrent calls should write to overlapping output regions
+    /// - Caller must ensure animation state is in valid, initialized state
+    /// - Returned animation data remains valid only for the current frame
     #[cfg_attr(feature = "be-dyn-lib", unsafe(export_name = "arthropod_shoot"))]
     fn update_skeleton_inner(
         skeleton: &Self::Skeleton,
