@@ -8,6 +8,7 @@ mod macros;
 mod option;
 pub mod plane;
 pub mod projection;
+pub mod quaternion_cache;
 mod ron_recover;
 /// Contains [`SpatialGrid`] which is useful for accelerating queries of nearby
 /// entities
