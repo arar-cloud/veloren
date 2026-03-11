@@ -26,6 +26,7 @@
 //! ```
 
 pub mod msg;
+pub mod msg_pool;
 pub mod sync;
 pub mod validation;
 pub mod synced_components;
