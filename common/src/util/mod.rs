@@ -4,6 +4,7 @@ pub mod div;
 pub mod find_dist;
 mod grid_hasher;
 pub mod indexed_map;
+pub mod inline_optimization;
 pub mod lines;
 mod macros;
 mod option;
